@@ -1,23 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { JalanApp } from "@/components/jalan-app";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({ meta: [
+    { title: "Jalan: hike Singapore" },
+    { name: "description", content: "Discover Singapore trails, invite friends, keep a photo hike log and earn badges." },
+    { property: "og:title", content: "Jalan: hike Singapore" },
+    { property: "og:description", content: "Find your next trail in Singapore." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" }
+  ] }),
+  component: JalanApp,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}

@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Jalan migration architecture
+- Keep the imported imperative site isolated in `public/jalan`, initialized by `JalanApp` on the client; full route transitions avoid competing React/legacy DOM ownership.
+- Regenerate `public/jalan/runtime.js` from the ordered source files after changes; the generated bundle must match those source files.
+- Store all hiker state in Lovable Cloud and enforce contribution ownership and approval through RLS and database functions, not client roles.
+- Preserve the original six routes and redirect their `.html` aliases so existing links remain usable.

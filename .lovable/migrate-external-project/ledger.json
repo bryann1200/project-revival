@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "20 static HTML/CSS/JavaScript files",
+    "outcome": "Migrate six pages into TanStack while preserving original UI",
+    "status": "in_progress",
+    "next_action": "Complete migration verification"
+  },
+  {
+    "capability": "schema",
+    "source": "accounts.js: trails, reviews, hazards; browser saves, parties, GPX and checkpoints",
+    "outcome": "Migrate to Lovable Cloud",
+    "status": "in_progress",
+    "next_action": "Complete migration verification"
+  },
+  {
+    "capability": "records",
+    "source": "Three bundled example trails; shared database export absent",
+    "outcome": "Preserve bundled examples; existing shared records pending",
+    "status": "pending",
+    "next_action": "Request source exports after preview"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Supabase email/password auth; user export absent",
+    "outcome": "Migrate to Cloud with verified first-login password setup",
+    "status": "pending",
+    "next_action": "Request source exports after preview"
+  },
+  {
+    "capability": "authorization",
+    "source": "Owner operations and email-based admin review queue",
+    "outcome": "Server-enforced ownership and administrator roles",
+    "status": "in_progress",
+    "next_action": "Complete migration verification"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "media bucket; no bundled uploads",
+    "outcome": "Preserve media schema; file export pending",
+    "status": "pending",
+    "next_action": "Request source exports after preview"
+  },
+  {
+    "capability": "external providers",
+    "source": "Google Maps, data.gov.sg weather, Wikimedia Commons",
+    "outcome": "Preserve integrations",
+    "status": "in_progress",
+    "next_action": "Complete migration verification"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "No application endpoints beyond data API calls",
+    "outcome": "Cloud data API with RLS",
+    "status": "in_progress",
+    "next_action": "Complete migration verification"
+  },
+  {
+    "capability": "callbacks",
+    "source": "Email confirmation redirects",
+    "outcome": "Replace with Cloud email recovery/verification",
+    "status": "in_progress",
+    "next_action": "Complete migration verification"
+  },
+  {
+    "capability": "webhooks",
+    "source": "None found in all source files",
+    "outcome": "Not applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "schedules",
+    "source": "None found in all source files",
+    "outcome": "Not applicable",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": "No private runtime variables detected",
+    "outcome": "Cloud-generated configuration",
+    "status": "in_progress",
+    "next_action": "Complete migration verification"
+  },
+  {
+    "capability": "cutover",
+    "source": "hikesg.netlify.app named in README",
+    "outcome": "Publish and update existing hosting/domain when approved",
+    "status": "pending",
+    "next_action": "Request source exports after preview"
+  },
+  {
+    "capability": "verification",
+    "source": "No tests bundled",
+    "outcome": "Check six pages and representative flows",
+    "status": "in_progress",
+    "next_action": "Complete migration verification"
+  }
+]

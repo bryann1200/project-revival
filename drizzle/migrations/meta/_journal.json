@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798102131740,
+      "tag": "0000_jalan_hiking_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798102267192,
+      "tag": "0001_jalan_secure_moderation_and_media",
+      "breakpoints": true
+    }
+  ]
+}

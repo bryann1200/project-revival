@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
+import { Route as BadgesRouteImport } from './routes/badges'
+import { Route as HikeLogRouteImport } from './routes/hike-log'
+import { Route as MyHikesRouteImport } from './routes/my-hikes'
+import { Route as PartyRouteImport } from './routes/party'
+import { Route as TrailsRouteImport } from './routes/trails'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BadgesRoute = BadgesRouteImport.update({
+  id: '/badges',
+  path: '/badges',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HikeLogRoute = HikeLogRouteImport.update({
+  id: '/hike-log',
+  path: '/hike-log',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyHikesRoute = MyHikesRouteImport.update({
+  id: '/my-hikes',
+  path: '/my-hikes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartyRoute = PartyRouteImport.update({
+  id: '/party',
+  path: '/party',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrailsRoute = TrailsRouteImport.update({
+  id: '/trails',
+  path: '/trails',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/badges': typeof BadgesRoute
+  '/hike-log': typeof HikeLogRoute
+  '/my-hikes': typeof MyHikesRoute
+  '/party': typeof PartyRoute
+  '/trails': typeof TrailsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/badges': typeof BadgesRoute
+  '/hike-log': typeof HikeLogRoute
+  '/my-hikes': typeof MyHikesRoute
+  '/party': typeof PartyRoute
+  '/trails': typeof TrailsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/badges': typeof BadgesRoute
+  '/hike-log': typeof HikeLogRoute
+  '/my-hikes': typeof MyHikesRoute
+  '/party': typeof PartyRoute
+  '/trails': typeof TrailsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/$' | '/badges' | '/hike-log' | '/my-hikes' | '/party' | '/trails'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/$' | '/badges' | '/hike-log' | '/my-hikes' | '/party' | '/trails'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/badges'
+    | '/hike-log'
+    | '/my-hikes'
+    | '/party'
+    | '/trails'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
+  BadgesRoute: typeof BadgesRoute
+  HikeLogRoute: typeof HikeLogRoute
+  MyHikesRoute: typeof MyHikesRoute
+  PartyRoute: typeof PartyRoute
+  TrailsRoute: typeof TrailsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/badges': {
+      id: '/badges'
+      path: '/badges'
+      fullPath: '/badges'
+      preLoaderRoute: typeof BadgesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hike-log': {
+      id: '/hike-log'
+      path: '/hike-log'
+      fullPath: '/hike-log'
+      preLoaderRoute: typeof HikeLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-hikes': {
+      id: '/my-hikes'
+      path: '/my-hikes'
+      fullPath: '/my-hikes'
+      preLoaderRoute: typeof MyHikesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/party': {
+      id: '/party'
+      path: '/party'
+      fullPath: '/party'
+      preLoaderRoute: typeof PartyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trails': {
+      id: '/trails'
+      path: '/trails'
+      fullPath: '/trails'
+      preLoaderRoute: typeof TrailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
+  BadgesRoute: BadgesRoute,
+  HikeLogRoute: HikeLogRoute,
+  MyHikesRoute: MyHikesRoute,
+  PartyRoute: PartyRoute,
+  TrailsRoute: TrailsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

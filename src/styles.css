@@ -156,3 +156,67 @@
     color: var(--color-foreground);
   }
 }
+
+/* Jalan's original forest-green, white and softly rounded account pages. */
+:root {
+  --primary: oklch(0.51 0.12 151);
+  --primary-foreground: oklch(1 0 0);
+  --foreground: oklch(0.19 0.012 150);
+  --muted-foreground: oklch(0.51 0.015 150);
+  --secondary: oklch(0.97 0.008 150);
+  --accent: oklch(0.94 0.018 150);
+  --ring: oklch(0.51 0.12 151);
+  --auth-overlay: oklch(0.18 0.07 150 / 0.82);
+  --auth-line: oklch(0.9 0.012 150);
+  --auth-success: oklch(0.95 0.025 150);
+}
+.jalan-auth{display:grid;grid-template-columns:48% minmax(0,1fr);width:100%;min-height:calc(100dvh - 24px);gap:0;background:var(--background);font-family:system-ui,sans-serif}
+.auth-photo-panel{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;display:flex;flex-direction:column;justify-content:space-between;padding:40px;color:var(--primary-foreground);min-height:780px}
+.auth-photo-panel>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.auth-photo-panel::after{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(180deg,var(--auth-overlay),transparent 35%,var(--auth-overlay))}
+.auth-brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:650;letter-spacing:-1px;text-decoration:none;color:inherit}
+.auth-brand svg{width:30px;height:30px}
+.auth-photo-copy{margin-top:auto;max-width:420px;padding:120px 0 40px}
+.auth-photo-copy>span,.auth-eyebrow{font-size:10px;font-weight:650;letter-spacing:2px}
+.auth-photo-copy h2{font-size:clamp(36px,4vw,55px);line-height:1.1;letter-spacing:-2px;margin:20px 0}
+.auth-photo-copy p{color:inherit;font-size:15px;line-height:1.7;opacity:.85;max-width:330px}
+.auth-photo-caption{font-size:11px;opacity:.8}
+.auth-main{display:flex;flex-direction:column;min-width:0;padding:35px clamp(30px,6vw,90px) 20px}
+.auth-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted-foreground);font-size:12px;text-decoration:none;align-self:flex-start}
+.auth-back:hover,.auth-guest:hover{color:var(--primary)}
+.auth-form-wrap{width:100%;max-width:405px;margin:auto; padding:62px 0 45px}
+.auth-emblem{width:57px;height:57px;background:var(--auth-success);color:var(--primary);border-radius:18px;display:grid;place-items:center;margin-bottom:27px}
+.auth-eyebrow{color:var(--primary);font-size:9px;letter-spacing:1.5px}
+.auth-form-wrap h1{font-size:33px;line-height:1.16;letter-spacing:-1.2px;margin:12px 0}
+.auth-description{font-size:14px;line-height:1.65;max-width:360px;color:var(--muted-foreground);margin-bottom:27px}
+.auth-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--secondary);margin-bottom:28px}
+.auth-tabs button{flex:1;font-size:13px;padding:10px;border:0;border-radius:999px;background:none;color:var(--muted-foreground);font-weight:600;cursor:pointer}
+.auth-tabs button[aria-pressed=true]{background:var(--background);color:var(--primary);box-shadow:0 2px 7px color-mix(in oklch,var(--foreground) 8%,transparent)}
+.auth-form{display:grid;gap:18px}
+.auth-form>label{font-size:12px;font-weight:600;color:var(--foreground);display:block}
+.auth-field{display:flex;align-items:center;gap:10px;margin-top:8px;border-radius:14px;border:1px solid var(--auth-line);background:var(--secondary);padding:0 14px;min-height:51px;color:var(--muted-foreground)}
+.auth-field:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--auth-success)}
+.auth-field input{height:49px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;width:100%;border-radius:0;font-size:14px;max-width:none;color:var(--foreground);transform:none!important;outline:none!important}
+.auth-field input:focus-visible{box-shadow:none!important}
+.auth-field>svg{flex:none}
+.auth-field button{background:none;border:0;color:var(--muted-foreground);display:flex;padding:5px;cursor:pointer}
+.auth-forgot{border:0;background:none;text-align:right;color:var(--primary);font-size:12px;margin-top:-4px;cursor:pointer;justify-self:end}
+.auth-form .auth-submit{height:51px;border-radius:999px;width:100%;font-size:14px;display:flex;justify-content:center;gap:13px;margin-top:3px}
+.auth-error{color:var(--destructive);font-size:13px;line-height:1.6;margin:0}
+.auth-success{display:flex;gap:10px;background:var(--auth-success);color:var(--primary);padding:14px;border-radius:14px}
+.auth-success svg{flex:none}
+.auth-success p{font-size:13px;color:inherit;margin:0;line-height:1.6}
+.auth-member-note{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--muted-foreground);margin-top:24px}
+.auth-member-note p{font-size:10px;margin:0;color:inherit}
+.auth-migration-note{font-size:11px;line-height:1.65;margin:20px 0;color:var(--muted-foreground)}
+.auth-guest{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted-foreground);font-size:12px;text-decoration:none;margin-top:27px}
+.auth-footer{text-align:center;color:var(--muted-foreground);font-size:10px;margin:0}
+.auth-checking{display:flex;align-items:center;gap:10px;color:var(--muted-foreground);font-size:13px}
+.auth-notice{padding:22px;background:var(--secondary);border-radius:20px}
+.auth-notice h3{font-size:19px;margin:10px 0}
+.auth-notice p{font-size:13px;line-height:1.6}
+.auth-inline-link{font-size:13px;color:var(--primary);background:none;border:0;cursor:pointer;text-align:center}
+.auth-spinner{animation:auth-spin 1s linear infinite}
+@keyframes auth-spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.jalan-auth{grid-template-columns:1fr}.auth-photo-panel{min-height:220px;padding:24px}.auth-photo-copy{padding:25px 0 0}.auth-photo-copy h2{font-size:29px;margin:10px 0;letter-spacing:-1px}.auth-photo-copy h2 br{display:none}.auth-photo-copy p,.auth-photo-copy>span,.auth-photo-caption{display:none}.auth-main{padding:25px 20px 20px}.auth-form-wrap{padding:32px 0}.auth-form-wrap h1{font-size:30px}.auth-emblem{margin-bottom:22px}.auth-footer{font-size:9px}.auth-member-note p{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.auth-spinner{animation:none}}

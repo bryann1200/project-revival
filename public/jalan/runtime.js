@@ -8,15 +8,15 @@ mk("Coney Island","West entrance, off Punggol Promenade Nature Walk","Easy, begi
 let data={saved:[],log:[],party:[],routes:{},stops:{}};
 let view="Trails";
 const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-const save=()=>{window.persistJalan?.();return true};
+const save=()=>window.persistJalan?.()||true;
 const card=h=>`<div class="card">${h}</div>`,empty=t=>`<p>${t}</p>`;
-const photo=t=>t&&((t.media||[]).find(m=>!/^data:video|\.(mp4|mov|webm)$/.test(m))||data.log.filter(x=>x.n==t.n).flatMap(x=>x.pics)[0]);
+const photo=t=>t&&((t.media||[]).find(m=>!/^data:video|\.(mp4|mov|webm)(?:\?|$)/.test(m))||data.log.filter(x=>x.n==t.n).flatMap(x=>x.pics)[0]);
 const fits=t=>{const l=$("fl").value,k=+$("fk").value,g=+$("fg").value;return(!l||(t.level||"").startsWith(l))&&(!k||parseFloat(String(t.km).replace(/[^\d.]/g,""))<=k)&&(!g||(t.gain&&+t.gain<=g))};
 const hz=t=>(data.haz||[]).filter(x=>x.n==t.n);
 const pop=t=>data.log.filter(x=>x.n==t.n).length+data.party.filter(x=>x.n==t.n).length;
 const trail=(t,i)=>`<button class="card open" data-a="detail" data-i="${i}" style="font:inherit;min-height:${190+60*Math.min(pop(t),3)}px;${pop(t)>=3?"grid-column:1/-1;":""}border-radius:24px;text-align:left;justify-content:flex-end;background:${photo(t)?`linear-gradient(#0002,#000b),url(${photo(t)}) center/cover`:"linear-gradient(150deg,#2f9e63,#14607a)"};color:#fff"><b style="font-size:22px">${esc(t.n)}</b><span>${[t.level,t.km,t.where].filter(Boolean).map(esc).filter(Boolean).join(" · ")}</span><span>🚧 ${t.st}</span>${window.wx?`<span>${wx(t)}</span>`:""}${hz(t).length?`<span>⚠️ ${hz(t).length} hazard reported</span>`:""}</button>`;
 function sheet(i){const t=T[i],r=(data.all||[]).filter(x=>x.n==t.n),d=$("sheet");
- d.innerHTML=`<button class="btn" data-a="close">Close</button><h1>${esc(t.n)}</h1><p>${[t.level,t.km,t.gain&&t.gain+" m climb"].filter(Boolean).map(esc).join(" · ")}</p>${t.where?`<div>📍 ${esc(t.where)}</div><a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.where+", Singapore")}">Open start point in Maps</a>`:""}<div class="media">${(t.media||[]).map(m=>m.match(/^data:video|\.(mp4|mov|webm)$/)?`<video src="${m}" controls playsinline></video>`:`<img src="${m}" alt="Trail photo">`).join("")}</div><p></p><div style="white-space:pre-line">${esc(t.about)}</div>${t.high?`<h2>Highlights</h2><div style="white-space:pre-line">${esc(t.high)}</div>`:""}${t.notes?`<h2>Take note</h2><div style="white-space:pre-line">${esc(t.notes)}</div>`:""}<h2>Trail status</h2><div>🚧 ${t.st}</div><h2>Essentials</h2><div>${(t.e||[]).join("<br>")}<br>Bring water, sunscreen, insect repellent and a poncho.</div><h2>Weather</h2><p>${window.wx&&wx(t)||"Live forecast unavailable here."} <a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.weather.gov.sg">Check NEA weather</a></p><button class="btn" data-a="offline" data-i="${i}">Save offline card</button><h2>Hazard reports</h2>${hz(t).map(x=>`<p>⚠️ ${esc(x.kind)}, ${x.date}. ${esc(x.note)} ${window.mine&&mine(x)?`<button class="btn" data-a="rmh" data-i="${i}" data-j="${x.id}">Remove</button>`:""}</p>`).join("")||"<p>No hazards reported.</p>"}<button class="btn" data-a="haz" data-i="${i}">Report hazard</button><h2>Reviews</h2>${r.map(x=>`<p>${"★".repeat(x.stars)} ${x.date}<br>${esc(x.text)} ${window.mine&&mine(x)?`<button class="btn" data-a="rmr" data-i="${i}" data-j="${x.id}">Delete</button>`:""}</p><div class="row pics">${x.pics.map(p=>`<img src="${p}" alt="Hike photo">`).join("")}</div>`).join("")||"<p>No reviews yet.</p>"}<div class="row" style="margin-top:20px"><button class="btn" data-a="invite" data-i="${i}">Create party invite</button><button class="btn" data-a="review" data-i="${i}">Review hike</button><button class="btn" data-a="save" data-i="${i}">${data.saved.includes(t.n)?"Saved ✓":"Save"}</button>${window.can&&can(t)?`<button class="btn" data-a="edit" data-i="${i}">Edit trail</button><button class="btn" data-a="del" data-i="${i}">Delete trail</button>`:""}</div>`;
+ d.innerHTML=`<button class="btn" data-a="close">Close</button><h1>${esc(t.n)}</h1><p>${[t.level,t.km,t.gain&&t.gain+" m climb"].filter(Boolean).map(esc).join(" · ")}</p>${t.where?`<div>📍 ${esc(t.where)}</div><a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.where+", Singapore")}">Open start point in Maps</a>`:""}<div class="media">${(t.media||[]).map(m=>m.match(/^data:video|\.(mp4|mov|webm)(?:\?|$)/)?`<video src="${m}" controls playsinline preload="none"></video>`:`<img src="${m}" alt="Trail photo">`).join("")}</div><p></p><div style="white-space:pre-line">${esc(t.about)}</div>${t.high?`<h2>Highlights</h2><div style="white-space:pre-line">${esc(t.high)}</div>`:""}${t.notes?`<h2>Take note</h2><div style="white-space:pre-line">${esc(t.notes)}</div>`:""}<h2>Trail status</h2><div>🚧 ${t.st}</div><h2>Essentials</h2><div>${(t.e||[]).join("<br>")}<br>Bring water, sunscreen, insect repellent and a poncho.</div><h2>Weather</h2><p>${window.wx&&wx(t)||"Live forecast unavailable here."} <a style="color:var(--blue)" target="_blank" rel="noopener" href="https://www.weather.gov.sg">Check NEA weather</a></p><button class="btn" data-a="offline" data-i="${i}">Save offline card</button><h2>Hazard reports</h2>${hz(t).map(x=>`<p>⚠️ ${esc(x.kind)}, ${x.date}. ${esc(x.note)} ${window.mine&&mine(x)?`<button class="btn" data-a="rmh" data-i="${i}" data-j="${x.id}">Remove</button>`:""}</p>`).join("")||"<p>No hazards reported.</p>"}<button class="btn" data-a="haz" data-i="${i}">Report hazard</button><h2>Reviews</h2>${r.map(x=>`<p>${"★".repeat(x.stars)} ${x.date}<br>${esc(x.text)} ${window.mine&&mine(x)?`<button class="btn" data-a="rmr" data-i="${i}" data-j="${x.id}">Delete</button>`:""}</p><div class="row pics">${x.pics.map(p=>`<img src="${p}" alt="Hike photo">`).join("")}</div>`).join("")||"<p>No reviews yet.</p>"}<div class="row" style="margin-top:20px"><button class="btn" data-a="invite" data-i="${i}">Create party invite</button><button class="btn" data-a="review" data-i="${i}">Review hike</button><button class="btn" data-a="save" data-i="${i}">${data.saved.includes(t.n)?"Saved ✓":"Save"}</button>${window.can&&can(t)?`<button class="btn" data-a="edit" data-i="${i}">Edit trail</button><button class="btn" data-a="del" data-i="${i}">Delete trail</button>`:""}</div>`;
  if(!d.open)d.showModal()}
 function draw(){
  const L=data.log,km=L.reduce((a,x)=>a+x.km,0),k=$("q").value.toLowerCase();
@@ -37,7 +37,7 @@ function open(kind,t){
  d.innerHTML=`<form><b>${review?"Review":"Invite friends to"} ${esc(t.n)}</b>${review?`<label>Rating<select name="stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>Distance (km)<input name="km" type="number" min="0.1" step="0.1" required></label><label>How was it?<textarea name="text" rows="3" required></textarea></label><label>Photos (up to 3)<input name="pics" type="file" accept="image/*" multiple required></label>`:`<label>When<input name="when" type="datetime-local" required></label><label>Where to meet<input name="where" maxlength="80" placeholder="e.g. HarbourFront MRT" required></label>`}<p id="err" role="alert"></p><div class="row"><button class="btn">${review?"Share review":"Create invite"}</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
  d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target.elements;
   if(review){try{const pics=await Promise.all([...f.pics.files].slice(0,3).map(shrink));data.log.unshift({n:t.n,date:new Date().toLocaleDateString("en-SG"),stars:+f.stars.value,km:+f.km.value,text:f.text.value,pics});if(!save()){data.log.shift();$("err").textContent="Couldn’t save. Try fewer photos.";return}view="Hike log";$("sheet").close()}catch(x){$("err").textContent="Couldn’t read that photo.";return}}
-  else{data.party.unshift({i:T.indexOf(t),n:t.n,when:f.when.value,where:f.where.value});save();view="Party";d.close();$("sheet").close();draw();showCard(data.party[0]);return}
+  else{data.party.unshift({i:T.indexOf(t),n:t.n,when:f.when.value,where:f.where.value});await save();location.assign("/party?share=0");return}
   d.close();draw()};
  d.showModal();
 }
@@ -129,6 +129,7 @@ $("q").oninput=draw;label();draw()})();
 let forecast={};
 const AREA={"Southern Ridges":"Bukit Merah","MacRitchie TreeTop Walk":"Central Water Catchment","Coney Island":"Punggol"};
 function wx(t){const f=forecast[AREA[t.n]];return f?`⛅ Next 2 hours: ${esc(f)}`:""}
+window.wx=wx;
 fetch("https://api-open.data.gov.sg/v2/real-time/api/two-hr-forecast").then(r=>r.json()).then(j=>{for(const x of j.data.items[0].forecasts)forecast[x.area]=x.forecast;draw()}).catch(()=>{});
 // offline card: a picture of the trail essentials to keep in Photos
 function offlineCard(t){const c=document.createElement("canvas"),g=c.getContext("2d");c.width=1080;c.height=1600;g.fillStyle="#14462f";g.fillRect(0,0,1080,1600);g.fillStyle="#fff";let y=120;
@@ -150,8 +151,9 @@ function svg(p){const k=Math.cos(p[0][0]*Math.PI/180),q=p.map(([a,b])=>[b*k,-a])
  return `<svg viewBox="0 0 400 400" role="img" aria-label="Trail route, north at top" style="width:100%;max-height:55vh;background:var(--bg);border-radius:20px"><polyline points="${pt.join(" ")}" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${dot(pt[0],"#1f9d55")}${dot(pt[pt.length-1],"#e5484d")}<text x="370" y="28" fill="var(--ink)" font-size="16">N↑</text></svg>`}
 const base=sheet;
 sheet=i=>{base(i);const t=T[i],p=routes()[t.n],box=document.createElement("div");
- box.innerHTML=`<h2>Route map</h2>${p?svg(p)+`<p>${km(p).toFixed(1)} km along this file. Green is the start, red is the end.</p>`:"<p>No route added yet.</p>"}<label class="btn" style="display:inline-block">${p?"Replace":"Add"} GPX route<input type="file" accept=".gpx" hidden></label><p role="alert"></p>`;
+ box.innerHTML=`<h2>Route map</h2>${p?`<div class="route-viewport">${svg(p)}</div><button class="btn" data-reset-map>Reset map</button>`+`<p>${km(p).toFixed(1)} km along this file. Green is the start, red is the end.</p>`:"<p>No route added yet.</p>"}<label class="btn" style="display:inline-block">${p?"Replace":"Add"} GPX route<input type="file" accept=".gpx" hidden></label><p role="alert"></p>`;
  const d=$("sheet");d.insertBefore(box,d.querySelector("h2"));
+ if(p){window.attachJalanZoom?.(box.querySelector("svg"),box.querySelector("[data-reset-map]"))}
  box.querySelector("input").onchange=async e=>{const msg=box.querySelector('[role="alert"]');try{if(!window.jalanUser){window.jalanAuth();return}const x=new DOMParser().parseFromString(await e.target.files[0].text(),"text/xml");let pts=[...x.querySelectorAll("trkpt,rtept")].map(n=>[+n.getAttribute("lat"),+n.getAttribute("lon")]).filter(v=>Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[0])<=90&&Math.abs(v[1])<=180);if(pts.length<2)throw 0;
   const step=Math.ceil(pts.length/1500);pts=pts.filter((v,j)=>j%step==0||j==pts.length-1);data.routes[t.n]=pts;save();sheet(i)}catch(z){msg.textContent="Couldn’t read or save a route from that file."}}}})();
 
@@ -173,10 +175,10 @@ const F="https://commons.wikimedia.org/wiki/",pics=[
 ["Southern Ridges","HendersonWaves-Singapore-externalview-20090220.jpg","Henderson Waves by Kok Leng Yeo, CC BY 2.0"],
 ["MacRitchie TreeTop Walk","Treetop_Walk_in_MacRitchie_Nature_Trail,_Singapore.jpg","TreeTop Walk by Drew Tarvin, CC BY 2.0"],
 ["Coney Island","Entrance_to_Pulau_Serangoon_from_Punggol_Promenade_Nature_Walk.jpg","Coney Island entrance by Jianhui67"]];
-for(const [n,f] of pics){const t=T.find(t=>t.n==n);if(t)t.media=[F+"Special:FilePath/"+f+"?width=1200"]}
+for(const [n,f] of pics){const t=T.find(t=>t.n==n);if(t)t.media=[{"Southern Ridges": "/__l5e/assets-v1/846c176b-2cf6-49f3-934a-49a24a5afd44/southern-ridges.jpg", "MacRitchie TreeTop Walk": "/__l5e/assets-v1/7985d539-0a8a-465e-9a02-15983eb14d8d/macritchie.jpg", "Coney Island": "/__l5e/assets-v1/dbf5946a-34fb-43f3-ad77-1a80a40712b3/coney-island.jpg"}[n]]}
 document.getElementById("jalan-intro")?.remove();const home=document.createElement("section");home.id="home";
-home.innerHTML=`<div class="hero"><div><h1>Find your next trail in Singapore.</h1><p>Discover hikes, keep a photo log and bring your friends along.</p><button class="btn" data-go="Trails">Explore trails</button></div></div>
-<h2>Start with these</h2><div class="tri">${pics.map(([n])=>{const t=T.find(t=>t.n==n);return `<button class="feat" data-go="${n}"><img src="${t.media[0]}" alt="${n}" loading="lazy"><b>${n}</b><br><small>${t.level} · ${t.km}</small></button>`}).join("")}</div>
+home.innerHTML=`<div class="hero"><img class="hero-photo" src="/__l5e/assets-v1/7985d539-0a8a-465e-9a02-15983eb14d8d/macritchie.jpg" alt="" width="1600" height="1067" fetchpriority="high"><div><h1>Find your next trail in Singapore.</h1><p>Discover hikes, keep a photo log and bring your friends along.</p><button class="btn" data-go="Trails">Explore trails</button></div></div>
+<h2>Start with these</h2><div class="tri">${pics.map(([n])=>{const t=T.find(t=>t.n==n);return `<button class="feat" data-go="${n}"><img src="${t.media[0]}" alt="${n}" width="1200" height="900" loading="lazy"><b>${n}</b><br><small>${t.level} · ${t.km}</small></button>`}).join("")}</div>
 <h2>How it works</h2><div class="tri"><div class="step"><b>1. Pick a trail</b><p>Filter by difficulty, distance and climb.</p></div><div class="step"><b>2. Invite friends</b><p>Send a share card on any chat app.</p></div><div class="step"><b>3. Log your hike</b><p>Review it with photos and earn badges.</p></div></div>
 <footer>Photos via Wikimedia Commons: ${pics.map(([,f,c])=>`<a href="${F}File:${f}" target="_blank" rel="noopener">${c}</a>`).join(" · ")}</footer>`;
 document.querySelector("main").prepend(home);
@@ -184,7 +186,7 @@ const names=["Home","Trails","My hikes","Hike log","Party","Badges"],slug=v=>v==
 const d0=draw;
 draw=()=>{d0();const h=view=="Home";
  home.style.display=h?"block":"none";for(const id of["q","h","s","g"])$(id).style.display=h?"none":"";if(h)$("f").style.display="none";
- if(!location.hash.includes("access_token")&&from()!=view)history.pushState(null,"",view=="Home"?"/":"/"+slug(view));
+ 
  document.title=h?"Jalan: hike Singapore":view+" · Jalan"};
 $("q").oninput=draw;
 addEventListener("popstate",()=>{view=from();draw()});
@@ -217,7 +219,7 @@ const d=$("d"),done=`<form method="dialog"><div class="row"><button class="btn">
 function say(t){d.innerHTML=`<p>${esc(t)}</p>`+done;if(!d.open)d.showModal()}
 window.can=t=>!!(t.id&&user&&(t.owner==user.id||admin()));
 window.mine=x=>!!(user&&(x.owner==user.id||admin()));
-let pending=[];
+let pending=[],shared=false;
 async function readRows(name){const rows=[];let offset=0;for(;;){const page=ok(await sb.from(name).select("*").order("created_at",{ascending:false}).order("id").range(offset,offset+99));if(!page.length)return rows;rows.push(...page);offset+=page.length}}
 async function load(){
  try{
@@ -230,20 +232,15 @@ async function load(){
   data.all=re.map(r=>({id:r.id,owner:r.owner,n:r.trail,date:new Date(r.created_at).toLocaleDateString("en-SG"),stars:r.stars,km:+r.km,text:r.body,paths:r.media||[],pics:(r.media||[]).map(url)}));
   data.log=data.all.filter(x=>user&&x.owner==user.id);
   data.haz=hz.map(h=>({id:h.id,owner:h.owner,n:h.trail,kind:h.kind,note:h.note,date:new Date(h.created_at).toLocaleDateString("en-SG")}));
-  $("rev").hidden=!admin();$("rev").textContent=`Review queue (${pending.length})`;draw();
- }catch(e){say("Couldn’t load shared trails. "+e.message)}}
+  $("rev").hidden=!admin();$("rev").textContent=`Review queue (${pending.length})`;draw();$("acct").textContent=user?"Sign out":"Sign in";$("acct").disabled=false;if(view=="Party"&&new URLSearchParams(location.search).has("share")&&data.party.length&&!shared){shared=true;showCard(data.party[0])}
+ }catch(e){$("acct").textContent=user?"Sign out":"Sign in";$("acct").disabled=false;say("Couldn’t load shared trails. "+e.message)}}
 async function upload(files){const out=[];try{
  for(const f of files){const vid=f.type.startsWith("video"),body=vid?f:await (await fetch(await shrink(f))).blob();
   const ext=vid?(f.type=="video/quicktime"?"mov":f.type=="video/webm"?"webm":"mp4"):"jpg",p=`${user.id}/${crypto.randomUUID()}.${ext}`;
   ok(await sb.storage.from("media").upload(p,body,{contentType:vid?f.type:"image/jpeg"}));out.push(p)}
  return out}catch(e){if(out.length)await sb.storage.from("media").remove(out);throw e}}
 const unfile=async p=>{if(p.length)ok(await sb.storage.from("media").remove(p))};
-function auth(){d.innerHTML=`<form><b>Sign in</b><p>Browsing is free. Sign in to add trails, review hikes and report hazards.</p><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="pw" type="password" minlength="8" required autocomplete="current-password"></label><p id="err" role="alert"></p><div class="row"><button class="btn" value="in">Sign in</button><button class="btn" value="up">Create account</button><button class="btn" type="button" id="reset-password">Existing account / Reset password</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
- d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,c={email:f.email.value,password:f.pw.value};
-  const r=e.submitter&&e.submitter.value=="up"?await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(c);
-  if(r.error)$("err").textContent=r.error.message;else if(!r.data.session)say("Check your email and tap the confirmation link, then sign in.");else d.close()};
- d.querySelector("#reset-password").onclick=async()=>{const email=d.querySelector('[name="email"]').value.trim();if(!email){$("err").textContent="Enter your email first.";return}const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/"});if(r.error)$("err").textContent=r.error.message;else say("If an account exists, an email will let you verify your address and choose a new password.")};
- if(!d.open)d.showModal()}
+function auth(){const target=location.pathname+location.search;location.assign("/auth?returnTo="+encodeURIComponent(target));}
 window.jalanAuth=auth;
 $("acct").onclick=()=>user?sb.auth.signOut():auth();
 function hook(submit){const form=d.querySelector("form");form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button");btn.disabled=true;
@@ -261,19 +258,19 @@ const add0=addForm;addForm=old=>{add0(old);hook(async f=>{
 const open0=open;open=(kind,t)=>{open0(kind,t);if(kind!="review")return;hook(async f=>{
  const paths=await upload([...f.pics.files].slice(0,3));
  const r=await sb.from("reviews").insert({trail:t.n,stars:+f.stars.value,km:+f.km.value,body:f.text.value,media:paths});
- if(r.error){await unfile(paths);throw r.error}view="Hike log";$("sheet").close()})};
+ if(r.error){await unfile(paths);throw r.error}location.assign("/hike-log")})};
 const haz0=hazard;hazard=i=>{haz0(i);hook(async f=>{ok(await sb.from("hazards").insert({trail:T[i].n,kind:f.kind.value,note:f.note.value}));$("sheet").close()})};
 async function removeTrail(t){
  const rs=data.all.filter(x=>x.n==t.n);
  ok(await sb.rpc("delete_trail",{trail_id:t.id}));
  await unfile([...(t.paths||[]),...rs.filter(x=>admin()||x.owner==user.id).flatMap(x=>x.paths||[])])}
-function queue(){d.innerHTML=`<b>Review queue</b>${pending.map((t,i)=>`<div style="margin:16px 0"><h3>${esc(t.n)}</h3><p>${esc([t.where,t.level,t.km,t.gain&&t.gain+" m"].filter(Boolean).join(" · "))}</p><p>${esc(t.about)}<br>${esc(t.high||"")}<br>${esc(t.notes||"")}</p><div class="media">${t.media.map(m=>/\.(mp4|mov|webm)$/.test(m)?`<video src="${m}" controls playsinline></video>`:`<img src="${m}" alt="Submitted photo">`).join("")}</div><div class="row"><button class="btn" data-q="ok" data-j="${i}">Approve</button><button class="btn" data-q="no" data-j="${i}">Reject and delete</button></div></div>`).join("")||"<p>Nothing waiting.</p>"}<p id="err" role="alert"></p>`+done;if(!d.open)d.showModal()}
+function queue(){d.innerHTML=`<b>Review queue</b>${pending.map((t,i)=>`<div style="margin:16px 0"><h3>${esc(t.n)}</h3><p>${esc([t.where,t.level,t.km,t.gain&&t.gain+" m"].filter(Boolean).join(" · "))}</p><p>${esc(t.about)}<br>${esc(t.high||"")}<br>${esc(t.notes||"")}</p><div class="media">${t.media.map(m=>/\.(mp4|mov|webm)(?:\?|$)/.test(m)?`<video src="${m}" controls playsinline preload="none"></video>`:`<img src="${m}" alt="Submitted photo">`).join("")}</div><div class="row"><button class="btn" data-q="ok" data-j="${i}">Approve</button><button class="btn" data-q="no" data-j="${i}">Reject and delete</button></div></div>`).join("")||"<p>Nothing waiting.</p>"}<p id="err" role="alert"></p>`+done;if(!d.open)d.showModal()}
 $("rev").onclick=async()=>{await load();queue()};
 d.addEventListener("click",async e=>{const b=e.target.closest("[data-q]");if(!b)return;b.disabled=true;const t=pending[b.dataset.j];
  try{if(b.dataset.q=="ok")ok(await sb.from("trails").update({status:"approved"}).eq("id",t.id));else await removeTrail(t);await load();queue()}catch(x){$("err").textContent=x.message}});
 // shared actions take over from the on-device ones
 window.addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;
- if(!user&&["add","review","haz","edit","save","invite"].includes(a)){e.stopImmediatePropagation();auth();return}
+ if(!user&&["detail","add","review","haz","edit","save","invite"].includes(a)){e.stopImmediatePropagation();auth();return}
  if(!["del","rmr","rmh"].includes(a))return;e.stopImmediatePropagation();
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return}
  const i=b.dataset.i;
@@ -281,10 +278,9 @@ window.addEventListener("click",async e=>{const b=e.target.closest("button[data-
   else if(a=="rmr"){const x=data.all.find(x=>x.id==b.dataset.j);ok(await sb.from("reviews").delete().eq("id",x.id));await unfile(x.paths||[])}
   else ok(await sb.from("hazards").delete().eq("id",b.dataset.j));
   await load();if(a!="del")sheet(i)}catch(x){say(x.message)}},true);
-window.persistJalan=()=>{if(!user)return;const snapshot={owner:user.id,saved:[...data.saved],party:structuredClone(data.party),routes:structuredClone(data.routes),stops:structuredClone(data.stops),updated_at:new Date().toISOString()};pendingSave=pendingSave.then(async()=>{const r=await sb.from("hiker_state").upsert(snapshot);if(r.error){say("Couldn’t save your changes. Please try again.");await load()}}).catch(()=>say("Couldn’t save your changes. Please try again."))};let pendingSave=Promise.resolve();
+window.persistJalan=()=>{if(!user)return Promise.resolve();const snapshot={owner:user.id,saved:[...data.saved],party:structuredClone(data.party),routes:structuredClone(data.routes),stops:structuredClone(data.stops),updated_at:new Date().toISOString()};pendingSave=pendingSave.then(async()=>{const r=await sb.from("hiker_state").upsert(snapshot);if(r.error){say("Couldn’t save your changes. Please try again.");await load()}}).catch(()=>say("Couldn’t save your changes. Please try again."));return pendingSave};let pendingSave=Promise.resolve();
 window.reloadJalan=load;
-sb.auth.onAuthStateChange((ev,s)=>{user=s&&s.user;window.jalanUser=user;if(ev=="PASSWORD_RECOVERY")setTimeout(passwordSetup,0);$("acct").textContent=user?"Sign out":"Sign in";setTimeout(load,0)});
-function passwordSetup(){d.innerHTML=`<form><b>Choose a new password</b><label>New password<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label><p id="err" role="alert"></p><button class="btn">Save password</button></form>`;d.querySelector("form").onsubmit=async e=>{e.preventDefault();const r=await sb.auth.updateUser({password:e.target.elements.pw.value});if(r.error)$("err").textContent=r.error.message;else say("Your password is ready. You’re signed in.")};if(!d.open)d.showModal()}
+sb.auth.onAuthStateChange((ev,s)=>{user=s&&s.user;window.jalanUser=user;if(ev=="PASSWORD_RECOVERY"){location.assign("/reset-password"+location.hash);return}$("acct").textContent="Loading account…";$("acct").disabled=true;setTimeout(load,0)});
 })();
 
 // The original document owns its navigation; use full route transitions so
@@ -300,5 +296,7 @@ window.addEventListener("click", e => {
 },true);
 window.addEventListener("popstate",()=>location.reload());
 window.jalanReady=true;
+
+window.addEventListener("click",e=>{const button=e.target.closest("[data-go]");if(button && !["Home","Trails","My hikes","Hike log","Party","Badges"].includes(button.dataset.go) && !window.jalanUser){e.stopImmediatePropagation();window.jalanAuth()}},true);
 
 };

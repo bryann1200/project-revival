@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import hero from "@/assets/macritchie.jpg.asset.json";
 import { JalanApp } from "@/components/jalan-app";
 
 export const Route = createFileRoute("/")({
@@ -8,6 +9,8 @@ export const Route = createFileRoute("/")({
     { property: "og:title", content: "Jalan: hike Singapore" },
     { property: "og:description", content: "Find your next trail in Singapore." },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: hero.url },
+    { name: "twitter:image", content: hero.url },
     { name: "twitter:card", content: "summary_large_image" }
   ] }),
   component: JalanApp,

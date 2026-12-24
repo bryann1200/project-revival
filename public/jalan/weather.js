@@ -2,6 +2,7 @@
 let forecast={};
 const AREA={"Southern Ridges":"Bukit Merah","MacRitchie TreeTop Walk":"Central Water Catchment","Coney Island":"Punggol"};
 function wx(t){const f=forecast[AREA[t.n]];return f?`⛅ Next 2 hours: ${esc(f)}`:""}
+window.wx=wx;
 fetch("https://api-open.data.gov.sg/v2/real-time/api/two-hr-forecast").then(r=>r.json()).then(j=>{for(const x of j.data.items[0].forecasts)forecast[x.area]=x.forecast;draw()}).catch(()=>{});
 // offline card: a picture of the trail essentials to keep in Photos
 function offlineCard(t){const c=document.createElement("canvas"),g=c.getContext("2d");c.width=1080;c.height=1600;g.fillStyle="#14462f";g.fillRect(0,0,1080,1600);g.fillStyle="#fff";let y=120;

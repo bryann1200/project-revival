@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BadgesRouteImport } from './routes/badges'
 import { Route as HikeLogRouteImport } from './routes/hike-log'
 import { Route as MyHikesRouteImport } from './routes/my-hikes'
 import { Route as PartyRouteImport } from './routes/party'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TrailsRouteImport } from './routes/trails'
 
 const IndexRoute = IndexRouteImport.update({
@@ -25,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const SplatRoute = SplatRouteImport.update({
   id: '/$',
   path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BadgesRoute = BadgesRouteImport.update({
@@ -47,6 +54,11 @@ const PartyRoute = PartyRouteImport.update({
   path: '/party',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrailsRoute = TrailsRouteImport.update({
   id: '/trails',
   path: '/trails',
@@ -56,55 +68,82 @@ const TrailsRoute = TrailsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/auth': typeof AuthRoute
   '/badges': typeof BadgesRoute
   '/hike-log': typeof HikeLogRoute
   '/my-hikes': typeof MyHikesRoute
   '/party': typeof PartyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/trails': typeof TrailsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/auth': typeof AuthRoute
   '/badges': typeof BadgesRoute
   '/hike-log': typeof HikeLogRoute
   '/my-hikes': typeof MyHikesRoute
   '/party': typeof PartyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/trails': typeof TrailsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/auth': typeof AuthRoute
   '/badges': typeof BadgesRoute
   '/hike-log': typeof HikeLogRoute
   '/my-hikes': typeof MyHikesRoute
   '/party': typeof PartyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/trails': typeof TrailsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$' | '/badges' | '/hike-log' | '/my-hikes' | '/party' | '/trails'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/badges' | '/hike-log' | '/my-hikes' | '/party' | '/trails'
-  id:
-    | '__root__'
     | '/'
     | '/$'
+    | '/auth'
     | '/badges'
     | '/hike-log'
     | '/my-hikes'
     | '/party'
+    | '/reset-password'
+    | '/trails'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/$'
+    | '/auth'
+    | '/badges'
+    | '/hike-log'
+    | '/my-hikes'
+    | '/party'
+    | '/reset-password'
+    | '/trails'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/auth'
+    | '/badges'
+    | '/hike-log'
+    | '/my-hikes'
+    | '/party'
+    | '/reset-password'
     | '/trails'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  AuthRoute: typeof AuthRoute
   BadgesRoute: typeof BadgesRoute
   HikeLogRoute: typeof HikeLogRoute
   MyHikesRoute: typeof MyHikesRoute
   PartyRoute: typeof PartyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TrailsRoute: typeof TrailsRoute
 }
 
@@ -122,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/$'
       fullPath: '/$'
       preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/badges': {
@@ -152,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PartyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trails': {
       id: '/trails'
       path: '/trails'
@@ -165,10 +218,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  AuthRoute: AuthRoute,
   BadgesRoute: BadgesRoute,
   HikeLogRoute: HikeLogRoute,
   MyHikesRoute: MyHikesRoute,
   PartyRoute: PartyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   TrailsRoute: TrailsRoute,
 }
 export const routeTree = rootRouteImport

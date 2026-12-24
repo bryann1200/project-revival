@@ -5,3 +5,4 @@
 - [ ] Import original shared records and users — waiting for CSV/JSON exports.
 - [ ] Import original photos/videos — waiting for media bucket files.
 - [ ] Verify imported-user sign-in and publishing cutover — waiting for exports and user confirmation.
+- [ ] Add a dedicated matching sign-in page and send guests there for in-depth routes, saves, reviews and submissions.

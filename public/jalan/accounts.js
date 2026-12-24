@@ -7,7 +7,7 @@ const d=$("d"),done=`<form method="dialog"><div class="row"><button class="btn">
 function say(t){d.innerHTML=`<p>${esc(t)}</p>`+done;if(!d.open)d.showModal()}
 window.can=t=>!!(t.id&&user&&(t.owner==user.id||admin()));
 window.mine=x=>!!(user&&(x.owner==user.id||admin()));
-let pending=[];
+let pending=[],shared=false;
 async function readRows(name){const rows=[];let offset=0;for(;;){const page=ok(await sb.from(name).select("*").order("created_at",{ascending:false}).order("id").range(offset,offset+99));if(!page.length)return rows;rows.push(...page);offset+=page.length}}
 async function load(){
  try{
@@ -20,20 +20,15 @@ async function load(){
   data.all=re.map(r=>({id:r.id,owner:r.owner,n:r.trail,date:new Date(r.created_at).toLocaleDateString("en-SG"),stars:r.stars,km:+r.km,text:r.body,paths:r.media||[],pics:(r.media||[]).map(url)}));
   data.log=data.all.filter(x=>user&&x.owner==user.id);
   data.haz=hz.map(h=>({id:h.id,owner:h.owner,n:h.trail,kind:h.kind,note:h.note,date:new Date(h.created_at).toLocaleDateString("en-SG")}));
-  $("rev").hidden=!admin();$("rev").textContent=`Review queue (${pending.length})`;draw();
- }catch(e){say("Couldn’t load shared trails. "+e.message)}}
+  $("rev").hidden=!admin();$("rev").textContent=`Review queue (${pending.length})`;draw();$("acct").textContent=user?"Sign out":"Sign in";$("acct").disabled=false;if(view=="Party"&&new URLSearchParams(location.search).has("share")&&data.party.length&&!shared){shared=true;showCard(data.party[0])}
+ }catch(e){$("acct").textContent=user?"Sign out":"Sign in";$("acct").disabled=false;say("Couldn’t load shared trails. "+e.message)}}
 async function upload(files){const out=[];try{
  for(const f of files){const vid=f.type.startsWith("video"),body=vid?f:await (await fetch(await shrink(f))).blob();
   const ext=vid?(f.type=="video/quicktime"?"mov":f.type=="video/webm"?"webm":"mp4"):"jpg",p=`${user.id}/${crypto.randomUUID()}.${ext}`;
   ok(await sb.storage.from("media").upload(p,body,{contentType:vid?f.type:"image/jpeg"}));out.push(p)}
  return out}catch(e){if(out.length)await sb.storage.from("media").remove(out);throw e}}
 const unfile=async p=>{if(p.length)ok(await sb.storage.from("media").remove(p))};
-function auth(){d.innerHTML=`<form><b>Sign in</b><p>Browsing is free. Sign in to add trails, review hikes and report hazards.</p><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="pw" type="password" minlength="8" required autocomplete="current-password"></label><p id="err" role="alert"></p><div class="row"><button class="btn" value="in">Sign in</button><button class="btn" value="up">Create account</button><button class="btn" type="button" id="reset-password">Existing account / Reset password</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
- d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,c={email:f.email.value,password:f.pw.value};
-  const r=e.submitter&&e.submitter.value=="up"?await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword(c);
-  if(r.error)$("err").textContent=r.error.message;else if(!r.data.session)say("Check your email and tap the confirmation link, then sign in.");else d.close()};
- d.querySelector("#reset-password").onclick=async()=>{const email=d.querySelector('[name="email"]').value.trim();if(!email){$("err").textContent="Enter your email first.";return}const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/"});if(r.error)$("err").textContent=r.error.message;else say("If an account exists, an email will let you verify your address and choose a new password.")};
- if(!d.open)d.showModal()}
+function auth(){const target=location.pathname+location.search;location.assign("/auth?returnTo="+encodeURIComponent(target));}
 window.jalanAuth=auth;
 $("acct").onclick=()=>user?sb.auth.signOut():auth();
 function hook(submit){const form=d.querySelector("form");form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector("button");btn.disabled=true;
@@ -51,19 +46,19 @@ const add0=addForm;addForm=old=>{add0(old);hook(async f=>{
 const open0=open;open=(kind,t)=>{open0(kind,t);if(kind!="review")return;hook(async f=>{
  const paths=await upload([...f.pics.files].slice(0,3));
  const r=await sb.from("reviews").insert({trail:t.n,stars:+f.stars.value,km:+f.km.value,body:f.text.value,media:paths});
- if(r.error){await unfile(paths);throw r.error}view="Hike log";$("sheet").close()})};
+ if(r.error){await unfile(paths);throw r.error}location.assign("/hike-log")})};
 const haz0=hazard;hazard=i=>{haz0(i);hook(async f=>{ok(await sb.from("hazards").insert({trail:T[i].n,kind:f.kind.value,note:f.note.value}));$("sheet").close()})};
 async function removeTrail(t){
  const rs=data.all.filter(x=>x.n==t.n);
  ok(await sb.rpc("delete_trail",{trail_id:t.id}));
  await unfile([...(t.paths||[]),...rs.filter(x=>admin()||x.owner==user.id).flatMap(x=>x.paths||[])])}
-function queue(){d.innerHTML=`<b>Review queue</b>${pending.map((t,i)=>`<div style="margin:16px 0"><h3>${esc(t.n)}</h3><p>${esc([t.where,t.level,t.km,t.gain&&t.gain+" m"].filter(Boolean).join(" · "))}</p><p>${esc(t.about)}<br>${esc(t.high||"")}<br>${esc(t.notes||"")}</p><div class="media">${t.media.map(m=>/\.(mp4|mov|webm)$/.test(m)?`<video src="${m}" controls playsinline></video>`:`<img src="${m}" alt="Submitted photo">`).join("")}</div><div class="row"><button class="btn" data-q="ok" data-j="${i}">Approve</button><button class="btn" data-q="no" data-j="${i}">Reject and delete</button></div></div>`).join("")||"<p>Nothing waiting.</p>"}<p id="err" role="alert"></p>`+done;if(!d.open)d.showModal()}
+function queue(){d.innerHTML=`<b>Review queue</b>${pending.map((t,i)=>`<div style="margin:16px 0"><h3>${esc(t.n)}</h3><p>${esc([t.where,t.level,t.km,t.gain&&t.gain+" m"].filter(Boolean).join(" · "))}</p><p>${esc(t.about)}<br>${esc(t.high||"")}<br>${esc(t.notes||"")}</p><div class="media">${t.media.map(m=>/\.(mp4|mov|webm)(?:\?|$)/.test(m)?`<video src="${m}" controls playsinline preload="none"></video>`:`<img src="${m}" alt="Submitted photo">`).join("")}</div><div class="row"><button class="btn" data-q="ok" data-j="${i}">Approve</button><button class="btn" data-q="no" data-j="${i}">Reject and delete</button></div></div>`).join("")||"<p>Nothing waiting.</p>"}<p id="err" role="alert"></p>`+done;if(!d.open)d.showModal()}
 $("rev").onclick=async()=>{await load();queue()};
 d.addEventListener("click",async e=>{const b=e.target.closest("[data-q]");if(!b)return;b.disabled=true;const t=pending[b.dataset.j];
  try{if(b.dataset.q=="ok")ok(await sb.from("trails").update({status:"approved"}).eq("id",t.id));else await removeTrail(t);await load();queue()}catch(x){$("err").textContent=x.message}});
 // shared actions take over from the on-device ones
 window.addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;
- if(!user&&["add","review","haz","edit","save","invite"].includes(a)){e.stopImmediatePropagation();auth();return}
+ if(!user&&["detail","add","review","haz","edit","save","invite"].includes(a)){e.stopImmediatePropagation();auth();return}
  if(!["del","rmr","rmh"].includes(a))return;e.stopImmediatePropagation();
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return}
  const i=b.dataset.i;
@@ -71,8 +66,7 @@ window.addEventListener("click",async e=>{const b=e.target.closest("button[data-
   else if(a=="rmr"){const x=data.all.find(x=>x.id==b.dataset.j);ok(await sb.from("reviews").delete().eq("id",x.id));await unfile(x.paths||[])}
   else ok(await sb.from("hazards").delete().eq("id",b.dataset.j));
   await load();if(a!="del")sheet(i)}catch(x){say(x.message)}},true);
-window.persistJalan=()=>{if(!user)return;const snapshot={owner:user.id,saved:[...data.saved],party:structuredClone(data.party),routes:structuredClone(data.routes),stops:structuredClone(data.stops),updated_at:new Date().toISOString()};pendingSave=pendingSave.then(async()=>{const r=await sb.from("hiker_state").upsert(snapshot);if(r.error){say("Couldn’t save your changes. Please try again.");await load()}}).catch(()=>say("Couldn’t save your changes. Please try again."))};let pendingSave=Promise.resolve();
+window.persistJalan=()=>{if(!user)return Promise.resolve();const snapshot={owner:user.id,saved:[...data.saved],party:structuredClone(data.party),routes:structuredClone(data.routes),stops:structuredClone(data.stops),updated_at:new Date().toISOString()};pendingSave=pendingSave.then(async()=>{const r=await sb.from("hiker_state").upsert(snapshot);if(r.error){say("Couldn’t save your changes. Please try again.");await load()}}).catch(()=>say("Couldn’t save your changes. Please try again."));return pendingSave};let pendingSave=Promise.resolve();
 window.reloadJalan=load;
-sb.auth.onAuthStateChange((ev,s)=>{user=s&&s.user;window.jalanUser=user;if(ev=="PASSWORD_RECOVERY")setTimeout(passwordSetup,0);$("acct").textContent=user?"Sign out":"Sign in";setTimeout(load,0)});
-function passwordSetup(){d.innerHTML=`<form><b>Choose a new password</b><label>New password<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label><p id="err" role="alert"></p><button class="btn">Save password</button></form>`;d.querySelector("form").onsubmit=async e=>{e.preventDefault();const r=await sb.auth.updateUser({password:e.target.elements.pw.value});if(r.error)$("err").textContent=r.error.message;else say("Your password is ready. You’re signed in.")};if(!d.open)d.showModal()}
+sb.auth.onAuthStateChange((ev,s)=>{user=s&&s.user;window.jalanUser=user;if(ev=="PASSWORD_RECOVERY"){location.assign("/reset-password"+location.hash);return}$("acct").textContent="Loading account…";$("acct").disabled=true;setTimeout(load,0)});
 })();

@@ -11,3 +11,5 @@ window.addEventListener("click", e => {
 },true);
 window.addEventListener("popstate",()=>location.reload());
 window.jalanReady=true;
+
+window.addEventListener("click",e=>{const button=e.target.closest("[data-go]");if(button && !["Home","Trails","My hikes","Hike log","Party","Badges"].includes(button.dataset.go) && !window.jalanUser){e.stopImmediatePropagation();window.jalanAuth()}},true);
